@@ -31,6 +31,10 @@
   --admin-soft: #efe9fb;
   --idle: #6b716d;
   --idle-soft: #eeedea;
+  /* VIP guests: gold */
+  --vip: #e2b53e;
+  --vip-deep: #7a5a08;
+  --vip-soft: #fcf5e1;
 
   /* Dark brand surfaces (header, auth panel) */
   --console: #101614;
@@ -64,6 +68,9 @@
   --color-admin-soft: var(--admin-soft);
   --color-idle: var(--idle);
   --color-idle-soft: var(--idle-soft);
+  --color-vip: var(--vip);
+  --color-vip-deep: var(--vip-deep);
+  --color-vip-soft: var(--vip-soft);
   --color-console: var(--console);
   --color-console-panel: var(--console-panel);
   --color-console-line: var(--console-line);

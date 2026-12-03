@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { shiftISO } from "@/lib/dates";
 import { STATUS_LABEL, type GuestStatus } from "@/lib/types";
-import { AlertIcon, CheckIcon, ChevronLeft, ChevronRight, XIcon } from "@/components/icons";
+import { AlertIcon, CheckIcon, ChevronLeft, ChevronRight, StarIcon, XIcon } from "@/components/icons";
 
 /* ---------- Status badge ---------- */
 
@@ -449,6 +449,21 @@ export function initials(name: string | null | undefined, fallback = "?") {
 }
 
 /** A license plate, styled like a plate so it's easy to spot. */
+/** Marks a VIP guest everywhere a guest is shown. */
+export function VipTag({ large = false }: { large?: boolean }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1 rounded-md bg-ink font-bold tracking-wider text-vip ${
+        large ? "px-2 py-1 text-sm" : "px-1.5 py-px text-[11px]"
+      }`}
+      title="VIP guest"
+    >
+      <StarIcon className={`${large ? "size-3.5" : "size-3"} fill-current`} />
+      VIP
+    </span>
+  );
+}
+
 export function PlateTag({ plate, large = false }: { plate: string; large?: boolean }) {
   return (
     <span

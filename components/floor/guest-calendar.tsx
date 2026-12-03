@@ -7,11 +7,11 @@ import { FLOOR_ROLE_LABEL, type BookingOutcome, type FloorRole } from "@/lib/typ
 import { GuestForm } from "@/components/floor/guest-form";
 import { RoomLine } from "@/components/floor/room-line";
 import type { FloorGuest, HostOption } from "@/components/floor/guest-manager";
-import { Alert, EmptyState, MissedBadge, Modal, PlateTag, StatusBadge, Toast, useToast } from "@/components/ui";
+import { Alert, EmptyState, MissedBadge, Modal, PlateTag, StatusBadge, VipTag, Toast, useToast } from "@/components/ui";
 import { LiveIndicator, useBackToToday, useLiveRefresh } from "@/components/use-live-refresh";
 import { RefreshButton } from "@/components/refresh-button";
 import { PushPrompt } from "@/components/push-prompt";
-import { BuildingIcon, CarIcon, CheckIcon, ChevronLeft, ChevronRight, NoteIcon, PencilIcon, PlusIcon } from "@/components/icons";
+import { BuildingIcon, CarIcon, CheckIcon, ChevronLeft, ChevronRight, NoteIcon, PencilIcon, PlusIcon, StarIcon } from "@/components/icons";
 
 export type CalendarView = "day" | "week";
 
@@ -423,6 +423,15 @@ function hasCar(guest: FloorGuest) {
   return Boolean(guest.licensePlate || guest.vehicle);
 }
 
+/** A small gold star for VIP guests where a full tag doesn't fit. */
+function VipStar() {
+  return (
+    <span title="VIP guest" className="shrink-0 text-vip-deep">
+      <StarIcon className="size-3.5 fill-vip" />
+    </span>
+  );
+}
+
 function HourGutter({ startHour, endHour }: { startHour: number; endHour: number }) {
   return (
     <div className="relative w-16 shrink-0" style={{ height: (endHour - startHour) * HOUR }}>
@@ -471,6 +480,7 @@ function AnyTimeChip({ guest, kind, onOpen }: { guest: FloorGuest; kind: Kind; o
       className={`flex w-full min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1 text-left text-[12.5px] font-semibold transition-colors ${KIND_STYLE[kind]}`}
     >
       {kind === "in" ? <CheckIcon className="size-3.5 shrink-0 text-cleared" /> : null}
+      {guest.isVip ? <VipStar /> : null}
       <span className={`truncate ${struck ? STRUCK : ""}`}>{guest.guestName}</span>
     </button>
   );
@@ -514,7 +524,10 @@ function TimedBlock({
         <>
           <span className="w-[4.5rem] shrink-0 font-mono text-[13px] font-semibold text-muted">{guest.expectedLabel}</span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className={`truncate text-[15px] font-semibold ${struck}`}>{guest.guestName}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <span className={`truncate text-[15px] font-semibold ${struck}`}>{guest.guestName}</span>
+              {guest.isVip ? <VipTag /> : null}
+            </span>
             {sub ? <span className={`truncate text-[12.5px] text-muted ${struck}`}>{sub}</span> : null}
           </span>
           {hasCar(guest) ? (
@@ -535,7 +548,10 @@ function TimedBlock({
             <StatusLine guest={guest} kind={kind} />
             {hasCar(guest) ? <CarIcon className="ml-auto size-3.5 shrink-0" /> : null}
           </span>
-          <span className={`w-full truncate text-[13.5px] font-semibold ${struck}`}>{guest.guestName}</span>
+          <span className="flex w-full min-w-0 items-center gap-1">
+            {guest.isVip ? <VipStar /> : null}
+            <span className={`truncate text-[13.5px] font-semibold ${struck}`}>{guest.guestName}</span>
+          </span>
           {sub && lanes < 3 ? <span className={`w-full truncate text-[11.5px] text-muted ${struck}`}>{sub}</span> : null}
         </>
       )}
@@ -781,7 +797,10 @@ function SummaryList({ title, empty, guests, kindOf, onOpen }: { title: string; 
                     {kind === "in" ? guest.checkedInLabel : (guest.expectedLabel ?? "Any time")}
                   </span>
                   <span className="min-w-0">
-                    <span className={`block truncate text-sm font-semibold ${kind === "in" ? `${STRUCK} text-muted` : ""}`}>{guest.guestName}</span>
+                    <span className="flex min-w-0 items-center gap-1">
+                      {guest.isVip ? <VipStar /> : null}
+                      <span className={`truncate text-sm font-semibold ${kind === "in" ? `${STRUCK} text-muted` : ""}`}>{guest.guestName}</span>
+                    </span>
                     {guest.company ? <span className="block truncate text-xs text-muted">{guest.company}</span> : null}
                   </span>
                 </button>
@@ -850,7 +869,10 @@ function AgendaRow({ guest, kind, showHost, onOpen }: { guest: FloorGuest; kind:
     >
       <span className="w-16 shrink-0 font-mono text-xs text-muted">{guest.expectedLabel ?? "Any time"}</span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={`truncate text-[15px] font-semibold ${struck}`}>{guest.guestName}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className={`truncate text-[15px] font-semibold ${struck}`}>{guest.guestName}</span>
+          {guest.isVip ? <VipTag /> : null}
+        </span>
         {sub ? <span className={`truncate text-[12.5px] text-muted ${struck}`}>{sub}</span> : null}
       </span>
       {hasCar(guest) ? <CarIcon className="size-4 shrink-0 text-muted" /> : null}
@@ -900,6 +922,7 @@ function GuestDetails({
         <div className="flex flex-wrap items-center gap-2">
           {kind === "gone" && guest.status === "EXPECTED" ? <MissedBadge /> : <StatusBadge status={guest.status} />}
           {kind === "late" ? <span className="badge bg-signal-soft text-signal-deep">Late</span> : null}
+          {guest.isVip ? <VipTag /> : null}
         </div>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
           <div>

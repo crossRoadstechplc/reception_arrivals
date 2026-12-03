@@ -149,15 +149,20 @@ export async function sendLoginCodeEmail(input: { email: string; code: string; m
 }
 
 /** The one-line arrival message, shared by the email and the push notification. */
-export function guestArrivedMessage(guestName: string) {
-  return `Your guest ${guestName} has arrived at reception and is on their way up.`;
+export function guestArrivedMessage(guestName: string, vip = false) {
+  return `Your ${vip ? "VIP " : ""}guest ${guestName} has arrived at reception and is on their way up.`;
 }
 
-export async function sendGuestArrivedEmail(input: { email: string; guestName: string }) {
-  const message = guestArrivedMessage(input.guestName);
+/** "[VIP] " in front of alert titles and email subjects for VIP guests. */
+export function vipPrefix(vip: boolean) {
+  return vip ? "[VIP] " : "";
+}
+
+export async function sendGuestArrivedEmail(input: { email: string; guestName: string; vip?: boolean }) {
+  const message = guestArrivedMessage(input.guestName, input.vip);
   await sendMail({
     to: input.email,
-    subject: `Your guest ${input.guestName} has arrived`,
+    subject: `${vipPrefix(Boolean(input.vip))}Your guest ${input.guestName} has arrived`,
     text: message,
     html: `<!doctype html>
 <html>
@@ -169,13 +174,13 @@ export async function sendGuestArrivedEmail(input: { email: string; guestName: s
 }
 
 /** For a colleague on the guest's "Also notify" list. */
-export function inviteeArrivedMessage(guestName: string, hostName: string) {
-  return `${guestName} (${hostName}'s guest) has arrived at reception and is on their way up.`;
+export function inviteeArrivedMessage(guestName: string, hostName: string, vip = false) {
+  return `${guestName} (${hostName}'s ${vip ? "VIP " : ""}guest) has arrived at reception and is on their way up.`;
 }
 
 /** Sent when someone is added to a visit's "Also notify" list. */
-export function inviteeAddedMessage(addedBy: string, guestName: string, when: string) {
-  return `${addedBy} added you to ${guestName}'s visit${when ? ` on ${when}` : ""}. You'll get an alert when they arrive.`;
+export function inviteeAddedMessage(addedBy: string, guestName: string, when: string, vip = false) {
+  return `${addedBy} added you to ${vip ? "VIP guest " : ""}${guestName}'s visit${when ? ` on ${when}` : ""}. You'll get an alert when they arrive.`;
 }
 
 /** A short one-line notice by email (arrival alerts, "added you" heads-ups). */

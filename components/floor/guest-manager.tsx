@@ -19,6 +19,7 @@ import {
   Toast,
   useToast,
   PlateTag,
+  VipTag,
 } from "@/components/ui";
 import { LiveIndicator, useBackToToday, useLiveRefresh } from "@/components/use-live-refresh";
 import { PushPrompt } from "@/components/push-prompt";
@@ -37,6 +38,8 @@ export type FloorGuest = {
   notes: string | null;
   licensePlate: string | null;
   vehicle: string | null;
+  /** VIP guest. */
+  isVip: boolean;
   /** The meeting room for this visit, if one was asked for. */
   booking: {
     booked: boolean;
@@ -269,6 +272,7 @@ export function GuestManager({
                           <h2 className={`text-base font-semibold tracking-tight ${inactive || missed ? "text-muted line-through decoration-1" : ""}`}>
                             {guest.guestName}
                           </h2>
+                          {guest.isVip ? <VipTag /> : null}
                           {missed ? <MissedBadge /> : <StatusBadge status={guest.status} />}
                           {guest.invited ? (
                             <span className="badge bg-arrived-soft text-arrived">Invited by {guest.hostName}</span>

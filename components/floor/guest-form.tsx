@@ -4,13 +4,14 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { loadRooms, saveGuest } from "@/lib/actions/guests";
 import { BOOKING_LENGTHS, OTHER_HOST, type BookingOutcome, type RoomOption } from "@/lib/types";
-import { Alert, Modal, PlateTag } from "@/components/ui";
+import { Alert, Modal, PlateTag, VipTag } from "@/components/ui";
 import { TimeField } from "@/components/time-field";
 import {
   BellIcon,
   BuildingIcon,
   CalendarIcon,
   CarIcon,
+  StarIcon,
   CheckIcon,
   ClockIcon,
   PencilIcon,
@@ -118,6 +119,7 @@ export function GuestForm({
   const [hostChoice, setHostChoice] = useState<string>(guest ? (guest.hostUserId ?? OTHER_HOST) : currentUserId);
   const [hostName, setHostName] = useState(guest && !guest.hostUserId ? guest.hostName : "");
   const [notify, setNotify] = useState<string[]>(guest?.notifyUsers.map((u) => u.id) ?? []);
+  const [isVip, setIsVip] = useState(guest?.isVip ?? false);
   const [byCar, setByCar] = useState(Boolean(guest?.licensePlate || guest?.vehicle));
   const [plate, setPlate] = useState(guest?.licensePlate ?? "");
   const [vehicle, setVehicle] = useState(guest?.vehicle ?? "");
@@ -229,6 +231,7 @@ export function GuestForm({
         hostName,
         expectedArrival: time,
         notes,
+        isVip,
         licensePlate: byCar ? plate : "",
         vehicle: byCar ? vehicle : "",
         notifyUserIds: notifyList,
@@ -252,6 +255,7 @@ export function GuestForm({
         setNotify([]);
         setTime("");
         setNotes("");
+        setIsVip(false);
         setByCar(false);
         setPlate("");
         setVehicle("");
@@ -273,7 +277,9 @@ export function GuestForm({
     `${hostId === currentUserId ? "You" : hostChoice === OTHER_HOST ? hostName.trim() || "Someone else" : nameOf(hostChoice)}${
       notifyList.length ? ` · +${notifyList.length} notified` : ""
     }`,
-    byCar || notes.trim() ? [byCar ? "By car" : "", notes.trim() ? "Note" : ""].filter(Boolean).join(" · ") : "Nothing extra",
+    isVip || byCar || notes.trim()
+      ? [isVip ? "VIP" : "", byCar ? "By car" : "", notes.trim() ? "Note" : ""].filter(Boolean).join(" · ")
+      : "Nothing extra",
   ];
 
   return (
@@ -527,6 +533,15 @@ export function GuestForm({
 
           {step === 3 ? (
             <>
+              <label
+                className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors ${
+                  isVip ? "border-vip bg-vip-soft" : "border-line"
+                }`}
+              >
+                <input type="checkbox" className="size-4 accent-[var(--ink)]" checked={isVip} onChange={(e) => setIsVip(e.target.checked)} />
+                <StarIcon className={`size-5 ${isVip ? "fill-current text-vip-deep" : "text-muted"}`} />
+                <span className="flex-1 text-sm font-semibold">VIP guest</span>
+              </label>
               <div className="rounded-xl border border-line">
                 <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5">
                   <input type="checkbox" className="size-4 accent-[var(--ink)]" checked={byCar} onChange={(e) => setByCar(e.target.checked)} />
@@ -609,6 +624,11 @@ export function GuestForm({
                 </p>
               </ReviewCard>
               <ReviewCard icon={<CarIcon className="size-5" />} label="Extras" onEdit={() => goTo(3)}>
+                {isVip ? (
+                  <p className="mb-1.5">
+                    <VipTag />
+                  </p>
+                ) : null}
                 {byCar ? (
                   <p className="flex flex-wrap items-center gap-2 font-medium">
                     {plate.trim() ? <PlateTag plate={plate.trim().toUpperCase()} /> : null}

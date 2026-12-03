@@ -7,6 +7,7 @@ import {
   inviteeArrivedMessage,
   sendNoticeEmail,
   smtpConfigured,
+  vipPrefix,
 } from "@/lib/mail";
 import { sendPushToUser } from "@/lib/push";
 
@@ -50,15 +51,16 @@ export async function notifyArrival(guestId: string) {
     if (!guest || guest.hostNotifiedAt) return;
     const hostName = guest.hostUser?.name || guest.hostName;
     const tag = `guest-${guest.id}`;
+    const vip = vipPrefix(guest.isVip);
 
     const hostAlert =
       guest.hostUser?.active
         ? alertPerson(guest.hostUser, {
-            title: "Your guest has arrived",
-            body: guestArrivedMessage(guest.guestName),
+            title: `${vip}Your guest has arrived`,
+            body: guestArrivedMessage(guest.guestName, guest.isVip),
             tag,
             guestId: guest.id,
-            emailSubject: `Your guest ${guest.guestName} has arrived`,
+            emailSubject: `${vip}Your guest ${guest.guestName} has arrived`,
           })
         : Promise.resolve(null);
 
@@ -66,11 +68,11 @@ export async function notifyArrival(guestId: string) {
       .filter((i) => i.user.active && i.userId !== guest.hostUserId)
       .map(async (invitee) => {
         const via = await alertPerson(invitee.user, {
-          title: `${guest.guestName} has arrived`,
-          body: inviteeArrivedMessage(guest.guestName, hostName),
+          title: `${vip}${guest.guestName} has arrived`,
+          body: inviteeArrivedMessage(guest.guestName, hostName, guest.isVip),
           tag,
           guestId: guest.id,
-          emailSubject: `${guest.guestName} (${hostName}'s guest) has arrived`,
+          emailSubject: `${vip}${guest.guestName} (${hostName}'s guest) has arrived`,
         });
         await db.guestInvitee.update({ where: { id: invitee.id }, data: { notifiedAt: new Date(), notifiedVia: via } });
       });
@@ -99,17 +101,17 @@ export async function notifyInviteesAdded(guestId: string, userIds: string[], ad
     const when = [formatOfficeDate(fromDateOnly(guest.visitDate)), formatTimeOfDay(guest.expectedArrival)]
       .filter(Boolean)
       .join(", ");
-    const body = inviteeAddedMessage(addedBy, guest.guestName, when);
+    const body = inviteeAddedMessage(addedBy, guest.guestName, when, guest.isVip);
     await Promise.allSettled(
       guest.invitees
         .filter((i) => i.user.active)
         .map((i) =>
           alertPerson(i.user, {
-            title: "You've been added to a visit",
+            title: `${vipPrefix(guest.isVip)}You've been added to a visit`,
             body,
             tag: `invite-${guest.id}`,
             guestId: guest.id,
-            emailSubject: `${addedBy} added you to ${guest.guestName}'s visit`,
+            emailSubject: `${vipPrefix(guest.isVip)}${addedBy} added you to ${guest.guestName}'s visit`,
           }),
         ),
     );

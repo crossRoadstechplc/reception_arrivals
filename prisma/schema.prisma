@@ -181,6 +181,8 @@ model Guest {
   licensePlate    String?     @map("license_plate")
   /// e.g. "White Toyota Corolla".
   vehicle         String?
+  /// VIP guest: shown with a VIP tag and in alerts.
+  isVip           Boolean     @default(false) @map("is_vip")
   /// The meeting room booked for this visit, in the floor's booking system.
   bookingId       String?     @map("booking_id")
   /// "BOOKED", "FAILED", or "RELEASED" (freed because the visit was cancelled).

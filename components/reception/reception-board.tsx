@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { setDeskNote, setReceptionStatus } from "@/lib/actions/guests";
 import { timeOfDayMinutes } from "@/lib/dates";
 import { type GuestStatus } from "@/lib/types";
-import { Alert, DateHeading, DateNav, Drawer, EmptyState, MissedBadge, PlateTag, StatusBadge, Toast, useToast } from "@/components/ui";
+import { Alert, DateHeading, DateNav, Drawer, EmptyState, MissedBadge, PlateTag, StatusBadge, Toast, useToast, VipTag } from "@/components/ui";
 import { LiveIndicator, useBackToToday, useLiveRefresh } from "@/components/use-live-refresh";
 import { RefreshButton } from "@/components/refresh-button";
 import { CarIcon, CheckIcon, NoteIcon, PencilIcon, SearchIcon, UndoIcon, UserIcon, XIcon } from "@/components/icons";
@@ -38,6 +38,8 @@ export type BoardGuest = {
   floorNumber: number;
   licensePlate: string | null;
   vehicle: string | null;
+  /** VIP guest. */
+  isVip: boolean;
 };
 
 type FloorOption = { id: string; name: string; company: string | null; number: number };
@@ -420,9 +422,9 @@ function VisitorRow({
 
   return (
     <li
-      className={`group cursor-pointer px-4 py-3 transition-colors hover:bg-panel-2 ${flash ? "flash" : ""} ${
-        tab === "gone" ? "opacity-70" : ""
-      }`}
+      className={`group cursor-pointer px-4 py-3 transition-colors ${
+        guest.isVip && tab !== "gone" ? "border-l-4 border-l-vip bg-vip-soft hover:bg-vip-soft/70" : "hover:bg-panel-2"
+      } ${flash ? "flash" : ""} ${tab === "gone" ? "opacity-70" : ""}`}
       onClick={onOpen}
     >
       <div className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 lg:grid-cols-[6rem_minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1fr)_13rem] lg:gap-x-4">
@@ -447,6 +449,7 @@ function VisitorRow({
             >
               {guest.guestName}
             </button>
+            {guest.isVip ? <VipTag /> : null}
             {tab === "gone" ? <StatusBadge status={guest.status} /> : null}
             {missed ? <MissedBadge /> : null}
             {guest.notes ? (
@@ -618,6 +621,7 @@ function VisitorPanel({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className={`text-xl font-semibold tracking-tight ${missed ? "text-muted line-through" : ""}`}>{guest.guestName}</h2>
+            {guest.isVip ? <VipTag large /> : null}
             {missed ? <MissedBadge /> : <StatusBadge status={guest.status} />}
             {late ? <span className="badge bg-signal-soft text-signal-deep">Late</span> : null}
           </div>

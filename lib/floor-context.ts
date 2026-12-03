@@ -110,6 +110,7 @@ export function toFloorGuest(guest: FloorGuestRecord, viewer: AppUser) {
     notes: guest.notes,
     licensePlate: guest.licensePlate,
     vehicle: guest.vehicle,
+    isVip: guest.isVip,
     /** The meeting room for this visit, if one was asked for. */
     booking: guestBookingView(guest),
     expectedLabel: formatTimeOfDay(guest.expectedArrival),

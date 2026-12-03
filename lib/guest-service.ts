@@ -34,6 +34,8 @@ export type SaveGuestInput = {
   notes?: string;
   licensePlate?: string;
   vehicle?: string;
+  /** VIP guest. Omit to leave as is. */
+  isVip?: boolean;
   /** "Also notify": colleagues on the floor to tell about the visit. Omit to leave as is. */
   notifyUserIds?: string[];
   /** Meeting room: details to book, null for no room, omit to keep any booking in step with the visit. */
@@ -116,6 +118,8 @@ export async function saveGuestAs(user: AppUser, input: SaveGuestInput): Promise
     // Plates are stored in capitals so they read the same on every screen.
     licensePlate: blankToNull(parsed.data.licensePlate?.toUpperCase().replace(/\s+/g, " ")),
     vehicle: blankToNull(parsed.data.vehicle),
+    // Left out by older app versions: keep whatever is saved.
+    ...(parsed.data.isVip !== undefined ? { isVip: parsed.data.isVip } : {}),
   };
 
   let guestId: string;

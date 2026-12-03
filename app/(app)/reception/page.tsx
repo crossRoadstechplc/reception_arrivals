@@ -80,6 +80,7 @@ export default async function ReceptionPage({
           floorCompany: guest.floor.company,
           licensePlate: guest.licensePlate,
           vehicle: guest.vehicle,
+          isVip: guest.isVip,
           floorNumber: guest.floor.number,
           deskNote: guest.deskNote,
           createdByName: guest.createdBy?.name || guest.createdBy?.email || null,
