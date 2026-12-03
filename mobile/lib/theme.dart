@@ -24,6 +24,11 @@ class AppColors {
   static const dangerSoft = Color(0xFFFBE6E6);
   static const admin = Color(0xFF6A46B8);
   static const adminSoft = Color(0xFFEFE9FB);
+
+  /// VIP guests: gold.
+  static const vip = Color(0xFFE2B53E);
+  static const vipDeep = Color(0xFF7A5A08);
+  static const vipSoft = Color(0xFFFCF5E1);
 }
 
 ThemeData buildTheme() {

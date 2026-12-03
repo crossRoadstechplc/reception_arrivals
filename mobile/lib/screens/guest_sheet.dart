@@ -203,6 +203,7 @@ class _GuestSheetState extends State<_GuestSheet> {
                         Row(
                           children: [
                             StatusBadge(guest: g, late: kind == GuestKind.late, missed: kind == GuestKind.missed),
+                            if (g.isVip) ...[const SizedBox(width: 8), const VipTag(large: true)],
                           ],
                         ),
                       ],

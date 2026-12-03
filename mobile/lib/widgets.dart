@@ -52,6 +52,34 @@ class StatusBadge extends StatelessWidget {
 }
 
 /// A license plate, styled like a plate so it's easy to spot.
+/// Marks a VIP guest, same as the website's tag.
+class VipTag extends StatelessWidget {
+  const VipTag({super.key, this.large = false});
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: EdgeInsets.symmetric(horizontal: large ? 8 : 6, vertical: large ? 3 : 1),
+    decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(6)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.star_rounded, size: large ? 15 : 12, color: AppColors.vip),
+        const SizedBox(width: 3),
+        Text(
+          'VIP',
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1,
+            fontSize: large ? 13 : 11,
+            color: AppColors.vip,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class PlateTag extends StatelessWidget {
   const PlateTag(this.plate, {super.key, this.large = false});
   final String plate;

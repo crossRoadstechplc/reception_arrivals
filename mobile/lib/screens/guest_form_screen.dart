@@ -73,6 +73,7 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
   late String _host;
   List<String> _notify = [];
   bool _byCar = false;
+  bool _isVip = false;
   bool _busy = false;
   int _added = 0;
   String? _lastSaved;
@@ -116,6 +117,7 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
     _vehicle.text = g?.vehicle ?? '';
     _notes.text = g?.notes ?? '';
     _byCar = g?.hasCar ?? false;
+    _isVip = g?.isVip ?? false;
     final minutes = g?.expectedMinutes;
     if (minutes != null) _time = TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
     _host = g == null ? _me : (g!.hostUserId ?? otherHost);
@@ -292,6 +294,7 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
           hostName: _hostName.text,
           expectedArrival: _time == null ? '' : hhmm(_time!.hour, _time!.minute),
           notes: _notes.text,
+          isVip: _isVip,
           licensePlate: _byCar ? _plate.text : '',
           vehicle: _byCar ? _vehicle.text : '',
           notifyUserIds: _notifyList,
@@ -319,6 +322,7 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
             c.clear();
           }
           _byCar = false;
+          _isVip = false;
           _time = null;
           _date = widget.date;
           _host = _me;
@@ -946,6 +950,24 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       _question('Anything else for reception?', 'All optional. Skip if not needed.'),
+      Container(
+        decoration: BoxDecoration(
+          color: _isVip ? AppColors.vipSoft : AppColors.panel,
+          border: Border.all(color: _isVip ? AppColors.vip : AppColors.line, width: _isVip ? 1.5 : 1),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: SwitchListTile(
+          value: _isVip,
+          onChanged: (v) => setState(() => _isVip = v),
+          secondary: Icon(
+            _isVip ? Icons.star_rounded : Icons.star_outline_rounded,
+            color: _isVip ? AppColors.vipDeep : null,
+          ),
+          title: const Text('VIP guest', style: TextStyle(fontWeight: FontWeight.w600)),
+        ),
+      ),
+      const SizedBox(height: 12),
       Panel(
         child: Column(
           children: [
@@ -1068,6 +1090,11 @@ class _GuestFormScreenState extends State<GuestFormScreen> {
           ),
         ], _Step.host),
         card(Icons.directions_car_outlined, 'EXTRAS', [
+          if (_isVip)
+            const Padding(
+              padding: EdgeInsets.only(top: 2, bottom: 6),
+              child: Align(alignment: Alignment.centerLeft, child: VipTag()),
+            ),
           if (_byCar)
             Wrap(
               spacing: 8,

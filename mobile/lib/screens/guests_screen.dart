@@ -399,18 +399,25 @@ class GuestRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    guest.guestName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: struckStyle(
-                      TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: gone ? AppColors.muted : AppColors.ink,
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          guest.guestName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: struckStyle(
+                            TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: gone ? AppColors.muted : AppColors.ink,
+                            ),
+                            gone,
+                          ),
+                        ),
                       ),
-                      gone,
-                    ),
+                      if (guest.isVip) ...[const SizedBox(width: 8), const VipTag()],
+                    ],
                   ),
                   if (sub.isNotEmpty) ...[
                     const SizedBox(height: 2),

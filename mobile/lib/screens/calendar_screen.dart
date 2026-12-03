@@ -879,7 +879,14 @@ class _ScheduleChip extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(guest.guestName, maxLines: 1, overflow: TextOverflow.ellipsis, style: look.text(14.5)),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(guest.guestName, maxLines: 1, overflow: TextOverflow.ellipsis, style: look.text(14.5)),
+                        ),
+                        if (guest.isVip) ...[const SizedBox(width: 6), const VipTag()],
+                      ],
+                    ),
                     const SizedBox(height: 1),
                     Row(
                       children: [
@@ -1226,6 +1233,7 @@ class _Block extends StatelessWidget {
                       padding: EdgeInsets.only(right: 3),
                       child: Icon(Icons.check, size: 13, color: AppColors.cleared),
                     ),
+                  if (guest.isVip) Padding(padding: EdgeInsets.only(right: 3), child: Icon(Icons.star_rounded, size: compact ? 11 : 14, color: AppColors.vipDeep)),
                   Expanded(
                     child: Text(
                       guest.guestName,
@@ -1270,6 +1278,7 @@ class _AllDayChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           child: Row(
             children: [
+              if (guest.isVip) const Padding(padding: EdgeInsets.only(right: 3), child: Icon(Icons.star_rounded, size: 12, color: AppColors.vipDeep)),
               Expanded(
                 child: Text(guest.guestName, maxLines: 1, overflow: TextOverflow.ellipsis, style: look.text(12)),
               ),
@@ -1474,9 +1483,16 @@ class _GuestSearch extends SearchDelegate<void> {
                 decoration: BoxDecoration(color: _Look.of(state._kind(g)).bg, shape: BoxShape.circle),
               ),
               minLeadingWidth: 12,
-              title: Text(
-                g.guestName,
-                style: TextStyle(decoration: KindStyle.struck(state._kind(g)) ? TextDecoration.lineThrough : null),
+              title: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      g.guestName,
+                      style: TextStyle(decoration: KindStyle.struck(state._kind(g)) ? TextDecoration.lineThrough : null),
+                    ),
+                  ),
+                  if (g.isVip) ...[const SizedBox(width: 6), const VipTag()],
+                ],
               ),
               subtitle: Text(
                 [

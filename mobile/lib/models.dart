@@ -162,6 +162,7 @@ class Guest {
     this.notes,
     this.licensePlate,
     this.vehicle,
+    this.isVip = false,
     this.notifyUsers = const [],
     this.invited = false,
     this.booking,
@@ -187,6 +188,9 @@ class Guest {
   final String? notes;
   final String? licensePlate;
   final String? vehicle;
+
+  /// VIP guest.
+  final bool isVip;
   final bool mine;
   final bool canEdit;
 
@@ -245,6 +249,7 @@ class Guest {
     notes: json['notes'] as String?,
     licensePlate: json['licensePlate'] as String?,
     vehicle: json['vehicle'] as String?,
+    isVip: json['isVip'] as bool? ?? false,
     mine: json['mine'] as bool? ?? false,
     canEdit: json['canEdit'] as bool? ?? false,
     notifyUsers: ((json['notifyUsers'] as List?) ?? const [])
@@ -333,6 +338,7 @@ class GuestInput {
     this.notes = '',
     this.licensePlate = '',
     this.vehicle = '',
+    this.isVip = false,
     this.notifyUserIds = const [],
     this.sendBooking = false,
     this.roomId,
@@ -357,6 +363,7 @@ class GuestInput {
   final String notes;
   final String licensePlate;
   final String vehicle;
+  final bool isVip;
   final List<String> notifyUserIds;
 
   Map<String, dynamic> toJson() => {
@@ -371,6 +378,7 @@ class GuestInput {
     'notes': notes,
     'licensePlate': licensePlate,
     'vehicle': vehicle,
+    'isVip': isVip,
     'notifyUserIds': notifyUserIds,
     if (sendBooking) 'booking': roomId == null ? null : {'roomId': roomId, 'minutes': roomMinutes},
   };
