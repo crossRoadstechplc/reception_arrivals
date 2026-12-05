@@ -6,7 +6,7 @@ export function homePath(role: Role) {
   return "/reception";
 }
 
-export function navItems(role: Role, current: "reception" | "floor" | "admin") {
+export function navItems(role: Role, current: "reception" | "floor" | "admin" | "settings") {
   const items: { href: string; label: string; active: boolean }[] = [];
   if (role === "RECEPTION" || role === "SUPER_ADMIN") {
     items.push({ href: "/reception", label: "Reception", active: current === "reception" });

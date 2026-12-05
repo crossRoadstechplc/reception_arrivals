@@ -14,14 +14,14 @@ import { sendPushToUser } from "@/lib/push";
 type Alert = { title: string; body: string; tag: string; guestId: string; emailSubject: string };
 
 /**
- * Push (browser + Android app) and email to one person, all at once.
+ * Push (browser + Android app) and, if they turned email alerts on, email to one person, all at once.
  * Returns how they were reached: "push+email", "push", "email" or "none". Never throws.
  */
-async function alertPerson(user: { id: string; email: string | null }, alert: Alert) {
+async function alertPerson(user: { id: string; email: string | null; emailAlerts: boolean }, alert: Alert) {
   const [web, app, mail] = await Promise.allSettled([
     sendPushToUser(user.id, { title: alert.title, body: alert.body, url: "/floor", tag: alert.tag }),
     sendAppAlertToUser(user.id, { title: alert.title, body: alert.body, tag: alert.tag, guestId: alert.guestId }),
-    user.email && smtpConfigured()
+    user.emailAlerts && user.email && smtpConfigured()
       ? sendNoticeEmail({ email: user.email, subject: alert.emailSubject, message: alert.body }).then(() => true)
       : Promise.resolve(false),
   ]);

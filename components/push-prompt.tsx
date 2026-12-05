@@ -191,19 +191,19 @@ export function PushPrompt() {
   const copy: Record<Exclude<State, "loading" | "hidden" | "on">, { title: string; body: string }> = {
     off: {
       title: "Get an alert when your guests arrive",
-      body: "Reception checks them in and this device pings you right away. You'll also get an email as a record.",
+      body: "Reception checks them in and this device pings you right away.",
     },
     "ios-install": {
       title: "Want arrival alerts on this iPhone?",
-      body: "Tap the Share button, then “Add to Home Screen”. Open Arrival Desk from the new icon and turn alerts on there. Until then you'll get emails.",
+      body: "Tap the Share button, then “Add to Home Screen”. Open Arrival Desk from the new icon and turn alerts on there. You can also turn on email alerts in Settings.",
     },
     unsupported: {
       title: "This browser can't show alerts",
-      body: "You'll still get an email when your guests arrive. Chrome, Edge, Firefox and Safari support alerts.",
+      body: "Chrome, Edge, Firefox and Safari support alerts. You can also turn on email alerts in Settings.",
     },
     blocked: {
       title: "Alerts are blocked for this site",
-      body: "Allow notifications in the browser's site settings to get alerts. Until then you'll get emails.",
+      body: "Allow notifications in the browser's site settings to get alerts. You can also turn on email alerts in Settings.",
     },
   };
   const { title, body } = copy[state];

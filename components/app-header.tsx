@@ -26,6 +26,27 @@ export function AppHeader({
   items: { href: string; label: string; active: boolean }[];
 }) {
   const roleLabel = PERSON_KIND_LABEL[personKind(user.role, (user.floorAssignments ?? []).map((a) => a.role))];
+  // Settings is about guest alerts, so it's for people who can host guests.
+  const hasSettings = user.role === "FLOOR_STAFF" || user.role === "SUPER_ADMIN";
+  const profile = (
+    <>
+      <div className="hidden text-right leading-tight md:block">
+        <div className="max-w-44 truncate text-sm font-semibold text-white">{user.name || user.email}</div>
+        <div className="text-xs text-console-muted">{roleLabel}</div>
+      </div>
+      <span
+        className="relative flex size-9 items-center justify-center rounded-full bg-console-panel text-xs font-bold text-white ring-1 ring-console-line"
+        title={`${user.name || user.email} · ${roleLabel}`}
+      >
+        {initialsOf(user.name, user.email)}
+        {hasSettings ? (
+          <span className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-console-line text-console-text ring-2 ring-ink">
+            <SettingsIcon className="size-2.5" />
+          </span>
+        ) : null}
+      </span>
+    </>
+  );
   return (
     <header className="sticky top-0 z-30 bg-ink text-console-text shadow-[0_1px_0_rgba(255,255,255,0.06)]">
       <ArrivalChime />
@@ -63,16 +84,18 @@ export function AppHeader({
 
         <div className="flex shrink-0 items-center gap-2">
           <GetAppButton offerAndroidApp={user.role !== "RECEPTION"} />
-          <div className="hidden text-right leading-tight md:block">
-            <div className="max-w-44 truncate text-sm font-semibold text-white">{user.name || user.email}</div>
-            <div className="text-xs text-console-muted">{roleLabel}</div>
-          </div>
-          <span
-            className="flex size-9 items-center justify-center rounded-full bg-console-panel text-xs font-bold text-white ring-1 ring-console-line"
-            title={`${user.name || user.email} · ${roleLabel}`}
-          >
-            {initialsOf(user.name, user.email)}
-          </span>
+          {hasSettings ? (
+            <Link
+              href="/settings"
+              className="-my-1 flex items-center gap-2 rounded-lg py-1 pr-1 pl-2 transition-colors hover:bg-white/8"
+              title="Settings"
+              aria-label={`Settings for ${user.name || user.email}`}
+            >
+              {profile}
+            </Link>
+          ) : (
+            <div className="flex items-center gap-2">{profile}</div>
+          )}
           <form
             action={async () => {
               "use server";

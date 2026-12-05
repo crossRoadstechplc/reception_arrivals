@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   return withMobileUser(request, async (user) => {
     const { floors } = await loadFloorContext(user);
     return NextResponse.json({
-      user: { id: user.id, name: user.name, email: user.email },
+      user: { id: user.id, name: user.name, email: user.email, emailAlerts: user.emailAlerts },
       // A fresh token each check-in, so people who use the app are never signed out.
       token: await issueMobileToken(user),
       floors,

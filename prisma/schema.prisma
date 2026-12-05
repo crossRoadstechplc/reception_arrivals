@@ -45,6 +45,8 @@ model User {
   role          Role      @default(RECEPTION)
   active        Boolean   @default(true)
   passwordHash  String?   @map("password_hash")
+  /// Arrival alerts and "added you to a visit" notices by email. Off until the person turns it on.
+  emailAlerts   Boolean   @default(false) @map("email_alerts")
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
