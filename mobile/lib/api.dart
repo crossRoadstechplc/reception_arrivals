@@ -106,6 +106,9 @@ class Api {
   Future<void> setRoomBooking(String floorId, bool enabled) =>
       _send('PATCH', '/floors/$floorId/room-booking', body: {'enabled': enabled});
 
+  /// Your own guest alert emails: on or off.
+  Future<void> setEmailAlerts(bool enabled) => _send('POST', '/settings', body: {'emailAlerts': enabled});
+
   Future<void> deleteGuest(String guestId) => _send('DELETE', '/guests/$guestId');
 
   Future<void> registerDevice(String fcmToken) =>

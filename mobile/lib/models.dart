@@ -3,17 +3,24 @@
 library;
 
 class AppUser {
-  AppUser({required this.id, this.name, this.email});
+  AppUser({required this.id, this.name, this.email, this.emailAlerts = false});
   final String id;
   final String? name;
   final String? email;
 
+  /// Guest alerts by email. Off until the person turns it on.
+  final bool emailAlerts;
+
   String get displayName => (name?.trim().isNotEmpty ?? false) ? name!.trim() : (email ?? 'You');
 
-  factory AppUser.fromJson(Map<String, dynamic> json) =>
-      AppUser(id: json['id'] as String, name: json['name'] as String?, email: json['email'] as String?);
+  factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
+    id: json['id'] as String,
+    name: json['name'] as String?,
+    email: json['email'] as String?,
+    emailAlerts: json['emailAlerts'] as bool? ?? false,
+  );
 
-  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'email': email};
+  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'email': email, 'emailAlerts': emailAlerts};
 }
 
 class Floor {

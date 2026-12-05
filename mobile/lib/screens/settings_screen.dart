@@ -80,13 +80,19 @@ class SettingsScreen extends StatelessWidget {
             const _SectionTitle('Notifications'),
             Card(
               clipBehavior: Clip.antiAlias,
-              child: ListTile(
-                leading: const Icon(Icons.notifications_none),
-                title: const Text('Arrival alerts', style: TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text(_alertSummary(alerts.state)),
-                trailing: const Icon(Icons.chevron_right, color: AppColors.lineStrong),
-                onTap: () =>
-                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _NotificationsScreen())),
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.notifications_none),
+                    title: const Text('Arrival alerts', style: TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(_alertSummary(alerts.state)),
+                    trailing: const Icon(Icons.chevron_right, color: AppColors.lineStrong),
+                    onTap: () =>
+                        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _NotificationsScreen())),
+                  ),
+                  const Divider(height: 1),
+                  const _EmailAlertsTile(),
+                ],
               ),
             ),
             const SizedBox(height: 16),
@@ -153,6 +159,42 @@ String _alertSummary(AlertState state) => switch (state) {
   AlertState.blocked => 'Blocked in phone settings',
   AlertState.notSetUp || AlertState.serverNotSetUp => 'Not set up',
 };
+
+/// Your own switch for guest alert emails (the same setting as on the website).
+class _EmailAlertsTile extends StatefulWidget {
+  const _EmailAlertsTile();
+
+  @override
+  State<_EmailAlertsTile> createState() => _EmailAlertsTileState();
+}
+
+class _EmailAlertsTileState extends State<_EmailAlertsTile> {
+  bool _busy = false;
+
+  Future<void> _set(bool enabled) async {
+    setState(() => _busy = true);
+    try {
+      await session.api.setEmailAlerts(enabled);
+      await session.refreshMe();
+    } catch (error) {
+      if (mounted) showMessage(context, error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final on = session.user?.emailAlerts ?? false;
+    return SwitchListTile(
+      value: on,
+      onChanged: _busy ? null : _set,
+      secondary: const Icon(Icons.mail_outline),
+      title: const Text('Email alerts', style: TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: Text(on ? 'Guest arrivals are also emailed to ${session.user?.email ?? 'you'}' : 'Off'),
+    );
+  }
+}
 
 /// Floor admins: offer a meeting room on this floor's guest form, or stop offering it.
 class _RoomBookingTile extends StatefulWidget {
